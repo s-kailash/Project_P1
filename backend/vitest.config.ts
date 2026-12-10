@@ -1,12 +1,16 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config';
+import { loadEnv } from 'vite';
 
 export default defineConfig({
   test: {
-    environment: "node",
-    include: ["tests/**/*.test.ts"],
-    env: {
-      DATABASE_URL: "postgresql://test:test@localhost:5432/test",
-      CORS_ORIGINS: "http://localhost:5173",
-    },
+    environment: 'node',
+    // Loads backend/.env.test (dedicated test database, dummy secrets).
+    env: loadEnv('test', process.cwd(), ''),
+    globalSetup: ['tests/globalSetup.ts'],
+    setupFiles: ['tests/setup.ts'],
+    // Integration tests share one database, so run files sequentially.
+    fileParallelism: false,
+    testTimeout: 20_000,
+    hookTimeout: 30_000,
   },
 });

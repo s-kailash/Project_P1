@@ -1,15 +1,23 @@
-import react from "@vitejs/plugin-react";
-import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "vitest/config";
-//import test from 'node:test'
+/// <reference types="vitest/config" />
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
-// https://vite.dev/config/
 export default defineConfig({
-  test: {
-    environment: "jsdom",
-    setupFiles: ["./tests/setup.ts"],
-    include: ["tests/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
-    env: { VITE_API_URL: "http://localhost:4000/api/v1" },
-  },
   plugins: [react(), tailwindcss()],
+  server: {
+    port: 5173,
+    // Same-origin in development (mirrors the Nginx setup in production), so the
+    // refresh cookie stays first-party and SameSite=Strict works.
+    proxy: {
+      '/api': 'http://localhost:4000',
+      '/socket.io': { target: 'http://localhost:4000', ws: true },
+    },
+  },
+  build: { sourcemap: true },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./tests/setup.ts'],
+    css: false,
+  },
 });

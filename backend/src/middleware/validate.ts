@@ -1,33 +1,33 @@
-import type { Request, Response, NextFunction } from "express";
-import type { ZodType } from "zod";
-import { Errors, type ErrorDetail } from "../utils/errors";
+import type { RequestHandler } from 'express';
+import type { ZodTypeAny } from 'zod';
+import { AppError } from '../utils/errors.js';
 
-type Schemas = { body?: ZodType; query?: ZodType; params?: ZodType };
+interface Schemas {
+  body?: ZodTypeAny;
+  query?: ZodTypeAny;
+  params?: ZodTypeAny;
+}
 
-export function validate(schemas: Schemas) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const details: ErrorDetail[] = [];
-    const validated: Record<string, unknown> = {};
-
-    for (const key of ["body", "query", "params"] as const) {
-      const schema = schemas[key];
+/**
+ * Validates and normalizes request input BEFORE it reaches business logic.
+ * Parsed values replace the raw ones, so controllers only ever see validated data
+ * (unknown body keys are stripped by Zod's default object behaviour).
+ */
+export function validate(schemas: Schemas): RequestHandler {
+  return (req, _res, next) => {
+    const errors: Record<string, unknown> = {};
+    for (const part of ['params', 'query', 'body'] as const) {
+      const schema = schemas[part];
       if (!schema) continue;
-
-      const result = schema.safeParse(req[key]);
-      if (result.success) {
-        validated[key] = result.data;
-      } else {
-        for (const issue of result.error.issues) {
-          const path = issue.path.map(String);
-          const field = (key === "body" ? path : [key, ...path]).join(".");
-          details.push({ field, message: issue.message });
-        }
+      const result = schema.safeParse(req[part] ?? {});
+      if (!result.success) {
+        errors[part] = result.error.flatten();
+        continue;
       }
+      // Express 5 exposes req.query as a getter, so redefine it rather than assigning.
+      Object.defineProperty(req, part, { value: result.data, writable: true, configurable: true });
     }
-
-    if (details.length > 0) return next(Errors.validation(details));
-
-    res.locals.validated = validated;
+    if (Object.keys(errors).length > 0) throw AppError.validation(errors);
     next();
   };
 }

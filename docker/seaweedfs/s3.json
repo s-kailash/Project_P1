@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "opshub",
+      "credentials": [{ "accessKey": "opshub", "secretKey": "opshub-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

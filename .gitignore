@@ -1,7 +1,11 @@
 node_modules/
 dist/
-.env
-*.log
-.DS_Store
 coverage/
-backend/src/generated/
+*.log
+.env
+.env.local
+!.env.example
+!.env.test
+.DS_Store
+.vscode/
+.idea/
