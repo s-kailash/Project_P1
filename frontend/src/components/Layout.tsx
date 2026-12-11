@@ -37,8 +37,8 @@ function NavItem({
         clsx(
           'block rounded-md px-3 py-2 text-sm font-medium',
           isActive
-            ? 'bg-slate-800 text-white'
-            : 'text-slate-300 hover:bg-slate-800/60 hover:text-white',
+            ? 'bg-[#542454] text-white'
+            : 'text-[#e7dce5] hover:bg-[#421642] hover:text-white',
         )
       }
     >
@@ -71,7 +71,7 @@ export function Layout() {
   };
 
   const sidebar = (
-    <div className="flex h-full flex-col gap-6 bg-slate-900 px-4 py-5">
+    <div className="flex h-full flex-col gap-6 bg-[#290029] px-4 py-5">
       <div className="flex items-center gap-2 px-2">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500 font-bold text-white">
           O
@@ -89,7 +89,7 @@ export function Layout() {
           id="ws-switch"
           value={active?.id ?? ''}
           onChange={(e) => switchWorkspace(e.target.value)}
-          className="mt-1 block w-full rounded-md border-0 bg-slate-800 px-3 py-2 text-sm text-white ring-1 ring-slate-700 focus:ring-2 focus:ring-indigo-500"
+          className="mt-1 block w-full rounded-md border-0 bg-[#421642] px-3 py-2 text-sm text-white ring-1 ring-white/20 focus:ring-2 focus:ring-[#d5e779]"
         >
           {workspaces.map((w) => (
             <option key={w.id} value={w.id}>
@@ -104,7 +104,7 @@ export function Layout() {
           <NavItem key={item.to} {...item} onNavigate={() => setMenuOpen(false)} />
         ))}
       </nav>
-      <div className="border-t border-slate-800 pt-4">
+      <div className="border-t border-white/15 pt-4">
         <p className="truncate px-2 text-sm font-medium text-white">{user?.name}</p>
         <p className="truncate px-2 text-xs text-slate-400">{user?.email}</p>
         <div className="mt-2 flex items-center justify-between px-2">
@@ -126,7 +126,7 @@ export function Layout() {
       <aside className="fixed inset-y-0 left-0 hidden w-64 lg:block">{sidebar}</aside>
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setMenuOpen(false)} />
+          <div className="absolute inset-0 bg-[#290029]/70" onClick={() => setMenuOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-64">{sidebar}</aside>
         </div>
       )}

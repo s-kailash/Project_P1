@@ -6,6 +6,7 @@ import { authApi } from './services/endpoints';
 import { Layout } from './components/Layout';
 import { PageLoader } from './components/ui';
 import { LoginPage } from './pages/auth/LoginPage';
+import { HomePage } from './pages/HomePage';
 
 // Route-level code splitting: each page group is its own chunk.
 const named = <T extends Record<string, unknown>>(load: () => Promise<T>, name: keyof T) =>
@@ -74,6 +75,7 @@ export function App() {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
+        <Route path="/" element={<HomePage />} />
         <Route
           path="/login"
           element={
